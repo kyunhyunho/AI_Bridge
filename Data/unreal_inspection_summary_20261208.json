@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-08",
+  "project": "KGS SP3i WKNDR (Unreal)",
+  "source": "handoff",
+  "EXT": {
+    "high": ["T_R_Part_06", "RL_CL_Body_03", "RR_CL_Body_03", "F_Bonnet_03"],
+    "medium": ["FL_HL_Glass_07", "FR_HL_Glass_07", "RL_CL_Glass_01", "FL_HL_Glass_04 (UV squashed)", "FR_HL_Glass_04 (UV squashed)"]
+  },
+  "Wheel": {
+    "tire_sidewall_flipped_~3.8pct": ["FL_Tire", "FR_Tire", "RR_Tire"],
+    "tire_ok": ["RL_Tire"],
+    "flat_normal_wobble": ["FL_W_Brake_01", "FR_W_Brake_01", "RL_W_Brake_01", "RR_W_Brake_01"],
+    "user_fix_target": ["FL_W_Body_01", "FR_W_Body_01", "RL_W_Body_01", "RR_W_Body_01"],
+    "note": "FR_W_Body_01 has 2 fewer triangles; 44 wheel meshes have no material (WorldGrid)"
+  },
+  "TailGate": {
+    "issues": {"TG_Emblem_01": "flipped 7%", "TG_I_Part_02": "wobble 23%", "TG_I_Part_03": "flagged"},
+    "overlap": {"TG_Emblem_02": "TG_O_Body_01"},
+    "note": "all 44 meshes have no material"
+  }
+}

@@ -1,120 +1,81 @@
-# KGS SP3i 차량 에셋 마야 정리 — 작업 규칙·가이드
+# SP3i WKNDR 언리얼 작업 인수인계
 
-> Claude Code에 넘기는 인수인계 문서 (2026-12-08 기준). 사용자: 견현호 (에셋팀).
-> **항상 한국어로 답한다.**
+> Unreal 브랜치용 작업 규칙 (2026-12-08 기준). 사용자: 견현호 (에셋팀).
+> 마야 정리 규칙은 `maya` 브랜치의 CLAUDE.md를 본다.
 
----
+## 사용자 규칙
+- 대답은 한국어로 한다. 다음 단계 상자(요약·질문·버튼)도 한국어로 쓴다.
+- 블루프린트와 엑셀 저장은 사용자가 직접 한다. 컴파일까지만 하고 저장하지 않는다.
+- 애매한 건 바꾸지 말고 비워 둔 뒤 목록으로 보여 주고 물어본다.
+- 이름은 아웃라이너 표기(언더바)로 쓴다. 예: `FL_HL_Glass_05`, `RR_W_Body_01`
+- 사용자가 "Leave it"처럼 하지 말라고 한 건 다시 꺼내지 않는다.
+- 엑셀에 "추가해"라고 하면 지금 켜 놓은 시트에 넣는다(Excel COM으로 실시간 입력). 파일에 직접 쓰지 않는다.
+- 엑셀 행은 사용자가 쓴 형식을 그대로 따른다. 숫자·통계 열은 넣지 않는다.
 
-## 1. 프로젝트 개요
-- 기아 KGS **SP3i**(인도 사양) 차량 데이터를 마야에서 정리해 언리얼로 넘기는 작업. 이름에 `SP3i`가 붙으면 인도 사양이다.
-- 현재 차종: **WKNDR(Weekender)**
-  - 최신 씬: `D:/Hyunho_Work/2026_SP3I_Weekender/1207/PUB/261207_SP3i_WKNDR_V07.mb`
-  - 작업본: `.../1207/WIP/`
-- 네이밍·그룹 구조는 **OVc_GTL** 그룹 구조를 따른다.
-- 사양별 비교 세트(같은 씬에 임포트해 둔 것): SP3i_STD / SP3i_Xline / SP3i_GTL, SP3k_*, EU_*, SP3us_*
-  - SP3k / EU / US는 하우징 형상이 다르다. 비교는 SP3i 계열 위주로 한다.
-- WKNDR 그릴(`F_Grille`) 처리 방식은 사용자가 직접 확인한다.
+## 프로젝트 경로
+- 작업 폴더: `D:\Hyunho_Work\2026_SP3I_Weekender\UE\`
+- 블루프린트 폴더: `/Game/SP3i/Geometry/01_BluePrint/`
+  - `BP_SP3i_STD_EXT`: 기준(STD). SP3i_G071은 전부 지웠고, 숨김 3개는 다시 보이게 했다.
+  - `BP_SP3i_WKNDR_EXT`: 작업 대상. FL→FR 헤드램프, RL→RR 콤비램프 머테리얼을 미러 복사했다.
+  - `BP_SP3i_WKNDR_Door`: 문은 검수하지 않고 테일게이트(`TG_*`)만 본다.
+  - Wheel BP: 휠 44개는 머테리얼이 없다(WorldGrid).
+- 레벨에 STD_EXT 액터가 없고 Door·Wheel에 머테리얼이 없어서 WKNDR이 이상하게 보인다. 사용자가 그대로 두라고 했다.
+- 로그: `D:\Claude_Data\Log\날짜.jsonl` (daily-work-log 스킬)
 
-## 2. 씬 구조 규칙
-```
-SP3i_WKNDR                     ← 최상위 (피봇 원점)
- ├ EXT / INT / Door / Seat / Wheel   ← 1단 그룹 (피봇 원점)
- │   └ Front / Rear / Side / Top / Bottom ...  ← 하위 그룹 (센터 피봇)
- │       └ F_Lamp > FL_HeadLamp > FL_HL_Body / FL_HL_Glass / FL_HL_Reflector
- │           └ FL_HL_Body_01, _02 ...   ← 메쉬
-```
-- 최상위에는 `SP3i_WKNDR` 하나만 둔다.
-- 좌우 대칭 파츠는 이름 앞부분이 `FL_/FR_`, `RL_/RR_`이다.
-  - 앞뒤 좌우 짝: 휠은 FL / FR / RL / RR, 헤드램프는 FL / FR, 리어 콤비램프는 RL / RR
-- 그룹 안 메쉬 이름: `<접두사>_<종류>_<번호 2자리>` (예: `FL_HL_Body_01`, `FL_HL_Glass_03`, `FL_HL_LED_02`)
-  - 번호는 **아웃라이너 순서대로 01부터**, 종류(Body / Glass / LED / Part ...)별로 따로 센다.
-  - LED는 **패널 분리를 진행한 메쉬만** LED로 이름 붙인다.
-- 셰이프 이름은 `<트랜스폼 이름>Shape`이어야 한다.
+## 엑셀 검수 관리표
+파일: `SP3i_WKNDR_EXT_검수관리표.xlsx`
+- 시트: `검수 관리표`, `자동검사 전체 153개`, `작성 기준`
+  - 현황 시트(자동 정렬 보기)는 사용자가 저장하면서 날아갔다. 다시 넣을지는 미정이다.
+- 헤더는 6행, 데이터는 7행부터다. No 열은 사용자가 지웠다.
+  - A 위치 / B 컴포넌트 / C 문제 유형 / D 내용 / E 조치 / F 출처 / G 심각도 / H 상태 / I 현재 씬 확인 / J 비고
+- 그룹 순서: Front·Top·Side… → Wheel → TailGate
+- 4행 요약 숫자(전체 21 등)는 고정값이라 지금 건수와 안 맞는다.
+- 사용자 형식 예:
+  `Wheel | FL_W_Body_01 | 노말 | 노말 깨짐 (원본 메쉬로 교체 후 언리얼 적용 필요). | 원본 교체 | (빈칸) | (빈칸) | 예정`
+  - UV: `UV 수정 작업 필요 (UV 수정 후 언리얼 적용 필요)`
+  - 상태 값: 예정 / 확인 필요 / 완료
+  - 출처·심각도는 보통 비운다.
+- 백업: `_backup_1207.xlsx`, `_backup_1207b.xlsx`
 
-## 3. 명령어 1 (사용자 정의 정리 공정)
-"명령어 1 실행" = 지정·선택한 그룹에 아래를 적용한다. **"네이밍 제외"라고 하면 4번은 빼고** 한다.
+## Excel COM (PowerShell 5.1)
+- 열린 엑셀에 쓰기: `[Runtime.InteropServices.Marshal]::GetActiveObject("Excel.Application")`
+- 행 넣기: `Range("43:46").EntireRow.Insert(-4121)` 다음 윗행을 `Copy()` → `PasteSpecial(-4122)`(서식만)
+- 값은 `[string]`으로 바꿔서 `Value2`에 넣는다. 안 그러면 "Specified cast is not valid" 오류가 난다.
+- 여러 행 배열은 ArrayList에 `@(...)`를 담는다. `@()` 안에서는 콤마가 `+`보다 먼저 묶여 행이 합쳐진다.
+- `$xl.CutCopyMode = 0`은 오류가 나지만 결과에는 영향이 없다.
+- openpyxl은 파일이 엑셀에 열려 있으면 PermissionError가 난다. 그래서 열린 시트는 COM으로 다룬다.
 
-1. **그룹:** 트랜스폼 리셋(T/R 0, S 1). **안의 오브젝트 위치는 절대 바뀌면 안 된다.**
-   - `makeIdentity(apply=False)`를 그대로 쓰면 자식이 밀려난다. 반드시 위치 보존 방식으로 한다.
-     - 자식 월드 행렬 기록 → 그룹 리셋 → 자식 `xform(ws, m=...)`으로 복원
-2. **그룹 피봇 (2026-12-08 정정):**
-   - 최상위 `SP3i_WKNDR`와 1단 그룹(**EXT, INT, Door, Seat, Wheel**)만 피봇을 **월드 원점(0,0,0)**에 둔다.
-   - 그 아래 나머지 그룹은 **센터 피봇**(하위 메쉬 바운딩박스 중심)으로 한다.
-3. **메쉬:** 프리즈(`makeIdentity apply=True, pn=1`) + 히스토리 삭제 + **센터 피봇**
-   - 센터 피봇은 `mc.xform(cp=True)` 대신 **정점 바운딩박스 중심**을 `xform(ws=True, pivots=...)`로 넣는다. 셰이프 bbox 속성이 안 맞아 `cp`가 틀리는 경우가 있었다.
-   - 고아 중간 셰이프(intermediateObject이고 연결이 없는 것)도 지운다.
-4. **네이밍:** 아웃라이너 순서대로 01부터 번호를 매긴다.
-   - 이름이 서로 겹칠 수 있으니 임시 이름으로 한 번 바꾼 뒤 최종 이름으로 바꾸는 2단계로 한다.
-   - 셰이프 이름도 같이 맞춘다.
-5. **UV:** 채널은 **map1 하나**로 통일한다.
-   - `Material UV Set`만 있으면 → 이름을 map1로 바꾼다.
-   - 두 개면 → 실제로 쓰던(현재) map1 내용을 남긴다. 기본 세트는 지울 수 없으므로 map1 → 기본 세트로 `polyCopyUV` → map1 삭제 → 기본 세트 이름을 map1로 바꾼다.
-6. **인스턴스:** 끊는 게 좋지만 우선순위는 낮다. 끊을 때는 duplicate → 원본 삭제 → 이름 → 순서 → 셰이프 이름 순서로 한다.
-7. **재질:** 전부 **lambert1(`initialShadingGroup`)**로 통일하고, 쓰지 않는 재질은 `MLdeleteUnused`로 지운다.
+## 언리얼 MCP (unreal-ue57)
+- 주로 `exec_python`을 쓴다. 에디터가 뒤에 있으면 `take_screenshot`은 실패한다.
+- 블루프린트 컴포넌트:
+  - 목록: `SubobjectDataSubsystem.k2_gather_subobject_data_for_blueprint`. 중복 핸들이 나오니 변수 이름으로 걸러낸다.
+  - 부모 찾기: `SubobjectDataBlueprintFunctionLibrary.get_parent_handle` / `get_variable_name`
+  - 삭제: `sds.delete_subobjects(root, handles, bp)` 후 `BlueprintEditorLibrary.compile_blueprint`
+  - 템플릿 컴포넌트 이름에는 `_GEN_VARIABLE`이 붙는다.
+- 컴포넌트 범위: `unreal.SystemLibrary.get_component_bounds` (`.bounds` 속성은 없다)
+- 메쉬 데이터: `ProceduralMeshLibrary.get_section_from_static_mesh(mesh, 0, s)` → npz로 저장. numpy는 UE 파이썬에만 있다.
 
-## 4. 검수 체크리스트 (요청 시 "확인만"이면 절대 수정하지 않는다)
-| 항목 | 기준 |
-|---|---|
-| 트랜스폼 | 모든 그룹·메쉬 T/R 0, S 1 |
-| 그룹 피봇 | 최상위·1단 = 원점, 나머지 = 센터 |
-| 메쉬 | 히스토리 없음, 셰이프 1개, 센터 피봇 |
-| 셰이프 이름 | `<이름>Shape` |
-| 번호 | 그룹별 아웃라이너 순서 01부터 연속 |
-| UV | `polyUVSet(allUVSets)` == ['map1'], current == map1 |
-| 재질 | lambert1 하나 |
-| 기타 | 인스턴스, 숨김, 빈 그룹, 중복 이름, 최상위에 남은 작업용 오브젝트 |
-| FL/FR 대칭 | 같은 번호끼리 면 수 같고, X 반전 bbox 0.05 이내 |
+## 노말 검사 기준
+- 면 노말 = −cross(b−a, c−a). 언리얼은 감는 방향이 반대라 부호를 뒤집는다.
+- 뒤집힘: 버텍스 노말과 면 노말의 내적이 0보다 작다.
+- 평평한 면 흔들림: 위치로 용접(0.01) → 인접 면이 4° 안쪽인 평평한 곳에서 노말이 8° 넘게 어긋난다.
+- 겹침: 다른 메쉬와 같은 위치(0.1 반올림)에 있는 버텍스 비율
+- UV는 bbox가 찌그러졌는지만 믿는다. 하이폴리는 퇴화 비율이 부정확하다.
 
-- 결과는 **표로 보고하고 숫자로 근거를 든다.**
-- 문제가 있으면 무엇을 고칠지 먼저 묻는다.
+## 검사 결과 요약
+- EXT
+  - 높음: `T_R_Part_06`, `RL/RR_CL_Body_03`, `F_Bonnet_03`
+  - 중간: `FL/FR_HL_Glass_07`, `RL_CL_Glass_01`, `FL/FR_HL_Glass_04`(UV 찌그러짐)
+- 휠
+  - 타이어 FL·FR·RR: 옆면 뒤집힘 약 3.8%. RL_Tire는 정상
+  - `*_W_Brake_01` 4개: 평평한 면 흔들림
+  - `*_W_Body_01` 4개: 사용자가 수정 대상으로 지정. `FR_W_Body_01`은 삼각형이 2개 적다.
+- 테일게이트
+  - `TG_Emblem_01`(뒤집힘 7%), `TG_I_Part_02`(흔들림 23%), `TG_I_Part_03`
+  - `TG_Emblem_02`는 `TG_O_Body_01`과 겹침
+  - 44개 전부 머테리얼 없음
 
-## 5. 사용자 작업 방식 (꼭 지킬 것)
-- **요청한 범위 밖은 절대 건드리지 않는다.** "확인만", "씬은 건들지 마"면 읽기만 한다.
-- 위치 보존 작업은 **전후 정점 bbox 비교로 위치 변화가 0인지** 확인하고 보고한다.
-- 모든 수정은 `undoInfo(openChunk/closeChunk, chunkName=...)`로 묶어서 **Ctrl+Z 한 번**에 되돌릴 수 있게 하고, 청크 이름을 알려 준다.
-- 검증을 위해 임시로 바꾼 뷰·카메라·아이솔레이트·선택은 **원래대로 돌려놓는다.**
-- 사용자 선택(엣지·면)은 작업 전에 파일로 저장해 둔다. 선택 변경은 undo가 안 된다.
-- "중지 / 멈춰 / 잠만"이면 즉시 멈춘다.
-- 마야는 **화면 조작(마우스·키보드) 금지, MCP 스크립트로만** 다룬다.
-- 결과 보고는 짧게: 무엇을 했는지, 수치 검증, 되돌리는 방법, 남은 확인 사항.
-
-## 6. Maya MCP 연결 메모
-- 포트: "N번 포트" = **700N** (1번 = 7001). 마야를 여러 개 띄우고 포트로 구분한다.
-- 사용자 플러그인 **Claude Bridge V02**로 씬 ↔ 포트 연결을 관리한다.
-- **응답이 자주 끊긴다** ("Expecting value", "Lost connection"). 대응:
-  - 결과는 항상 `C:/Users/7310k/AppData/Local/Temp/*.json`에 **먼저 저장**하고 print한다.
-  - 끊기면 `maya_connect`로 다시 붙은 뒤 **json을 읽어서 확인한다. 같은 수정을 맹목적으로 다시 실행하지 않는다.** 먼저 실행됐는지(undoName, 상태) 확인한다.
-  - 응답이 한 번씩 밀려서 이전 호출 결과가 나올 때가 있다. 의심되면 `print('ping')`으로 한 번 비운다.
-- print 출력에 한글이 들어가면 깨지거나 끊길 수 있다 → 출력은 가능하면 ASCII로 한다.
-- 무거운 계산(수십만 면 메쉬에 MMeshIntersector 수백 개)은 마야를 튕기게 한다. 대상 하나씩, bbox로 먼저 거르고, `__main__`에 캐시한다.
-- `MMeshIntersector.getClosestPoint` 결과 점은 **오브젝트 공간**이다. 반드시 `* inclusiveMatrix`로 월드로 바꾼다. 못 찾으면 None이 나오니 처리한다.
-- `mc.undo()`는 마지막 기록을 되돌리는데, 마지막 기록이 내 작업이 아닐 수 있다(예: isolateSelectAutoAddCallback). 먼저 `undoInfo(q, undoName)`로 확인한다.
-
-## 7. 자주 쓰는 처리 방법 (검증된 것)
-- **오브젝트를 다른 오브젝트에 정확히 맞추기 (휠 등)**
-  1. bbox 중심과 크기로 초기값을 잡는다.
-  2. 양방향 ICP(이동 + 회전 + 균일 스케일, Umeyama, 하위 90%)로 맞춘다.
-  3. 양방향 평균 거리로 7파라미터(이동 3, 회전 3, 스케일 1)를 좌표 하강법으로 미세 보정한다. 휠 축 회전 0.1° 같은 잔여 회전을 잡는 단계다.
-  4. `xform(ws, m=...)`로 적용한다.
-  - 반대편 바퀴는 **X 미러**가 필요하다(행렬식 −1). 결과 스케일에 −1이 생기니, 프리즈하면 노말이 뒤집힌다는 걸 알린다.
-  - 결과 예: 중간 0.00006 / 최대 0.0003. 점 개수가 다른 메쉬끼리는 0이 될 수 없다고 설명한다.
-- **노말 방향 맞추기**
-  - 이웃 면 와인딩 일관성: 공유 엣지 방향으로 검사한다.
-  - CAD 패치끼리는 맞닿은 경계 엣지(좌표 일치) 방향 투표로 묶는다.
-  - "겉에서 봤을 때 흰색"은 패치마다 바깥 여러 방향에서 레이캐스트해서, 그 면이 첫 히트일 때 앞면/뒷면 투표로 정한다.
-  - **노말이 잠긴(locked) 메쉬는 `polyNormal(normalMode=0, userNormalMode=1)`로 뒤집어야** 잠긴 정점 노말도 같이 뒤집힌다. `userNormalMode=0`이면 면만 뒤집혀서 화면은 그대로다.
-  - 뷰포트 Two Sided Lighting이 꺼져 있으면 뒷면이 검게 보인다(확인용).
-- **맞닿은 덩어리 단위로 나누기:** 위상 셸 + 경계 정점 좌표 일치(0.01 이내)로 묶는다. 경계가 애매하면 사용자에게 면을 하나씩 선택해 달라고 한다.
-- **이격 맞추기 (더미 등):** 보더 엣지 점만 옮긴다. 기준 라인이 애매하면(CAD 모서리가 조각나 있음) 사용자가 고른 엣지 라인에 가장 가까운 점으로 스냅한다.
-
-## 8. 언리얼 쪽 참고 (KGS 업무 매뉴얼 요약)
-- 레벨로 임포트: 콘텐츠 폴더 계층구조 생성 ✓, 다이내믹으로 임포트 ✓, Create one Blueprint asset
-  - 디제너레이트 제거 ✗, Import Normals and Tangents, Mikk TSpace, 버텍스 컬러 Ignore
-- FBX 교체(Interchange): Bake Meshes만 ✓, Recompute Normals/Tangents ✗, High Precision Tangent·Full Precision UV ✓, Nanite ✗, Animation/Material/Texture ✗
-- 재질은 KIA_Materials 폴더 것만 쓴다. 재질 이름은 `MT_사용파트_재질세부_노멀맵코드_컬러코드` 형식이다.
-- 카페인트·창문이 깨져 보이면: 스태틱 메시에서 높은 정밀도 탄젠트 베이시스 + 최대 정밀도 UV를 켠다.
-- 폴더: `차량명/Geometry/01_Blueprint, 02_FBXData, Door, EXT, INT, Seat, Wheel`, HDRI 1개, 블루프린트 이름은 `BP_차량명_파트`
-- Wheel Test·Seat Arrow는 애니메이션이 필요한 차량만 한다.
-
-## 9. 기록
-- 작업 로그: Claude_Data 폴더(D 드라이브)에 날짜별 JSONL로 남긴다. (최근 F:\claude_data\Log\YYYY\MM\YYYY-MM-DD.jsonl 구조로 바꾼 적 있음 — 실제 위치는 사용자에게 확인)
+## 기록 (이 저장소)
+- 로그: `Log/YYYY/MM/YYYY-MM-DD.jsonl` (한 줄에 작업 하나)
+- 데이터: `Data/` (검사 결과 json 등)
+- 이 브랜치(`Unreal`)에 커밋·푸시한다.
