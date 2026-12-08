@@ -75,7 +75,17 @@
   - `TG_Emblem_02`는 `TG_O_Body_01`과 겹침
   - 44개 전부 머테리얼 없음
 
+## 저장소 자료 (작업 시작 전에 먼저 본다)
+- `Data/unreal/`: 사용자 PC에서 꺼낸 실제 데이터 (2026-12-08). 설명은 `Data/unreal/README.md`
+  - `excel/검수 관리표.csv`: 열린 엑셀 화면 기준 (W_Body_01 4행 포함, 저장본 xlsx에는 없음)
+  - `inspection/*.json`: EXT 153개, 휠 44개, 테일게이트 44개 검사 결과와 STD→WKNDR 머티리얼 매칭
+  - `scripts/`: 엑셀 생성, 현황 시트 복구(`add_view.py`), 머티리얼 매칭
+- `Data/manual/KGS_2026_업무매뉴얼.md`: 팀 업무 매뉴얼 36쪽 정리 (임포트 옵션, 재질 네이밍, 폴더 정리, 배포, 색상 코드)
+- 확인할 점 (2026-12-08):
+  - 블루프린트 경로가 이 문서에는 `/Game/SP3i/...`, 12-04 로그에는 `/Game/SP3i_WKNDR/Geometry/01_BluePrint/`로 적혀 있다. 언리얼에서 확인 전까지 단정하지 않는다.
+  - `검수 관리표.csv`에 `FL/FR/RL/RR_W_Body_01`이 두 번(현재 씬 확인 빈칸 / "마야 씬만 최신화") 들어 있고, `FR_HL_Body_06`도 두 번 있다. 하나는 `FL_HL_Body_06`의 오타일 수 있다. 사용자에게 묻는다.
+
 ## 기록 (이 저장소)
-- 로그: `Log/YYYY/MM/YYYY-MM-DD.jsonl` (한 줄에 작업 하나)
+- 로그: `Log/YYYY/MM/YYYY-MM-DD.jsonl` (한 줄에 작업 하나). 키는 기존 로그 형식 `id, date, category, request, targets, method, issue[], fix, result, lesson`을 따른다.
 - 데이터: `Data/` (검사 결과 json 등)
 - 이 브랜치(`Unreal`)에 커밋·푸시한다.
